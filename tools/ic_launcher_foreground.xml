@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Дельта: котёнок с треугольными глазами -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#B8AFD0" android:pathData="M35,52 L37,27 L51,41 Z"/>
+    <path android:fillColor="#B8AFD0" android:pathData="M73,52 L71,27 L57,41 Z"/>
+    <path android:fillColor="#E08AA8" android:pathData="M38,46 L39,32 L47,41 Z"/>
+    <path android:fillColor="#E08AA8" android:pathData="M70,46 L69,32 L61,41 Z"/>
+    <path android:fillColor="#B8AFD0" android:pathData="M31,59 a23,23 0 1,0 46,0 a23,23 0 1,0 -46,0"/>
+    <path android:fillColor="#5FF2FF" android:pathData="M45,50 L52,62 L38,62 Z"/>
+    <path android:fillColor="#5FF2FF" android:pathData="M63,50 L70,62 L56,62 Z"/>
+    <path android:fillColor="#E08AA8" android:pathData="M51,67 L57,67 L54,70.5 Z"/>
+</vector>
