@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1c1420">
+<title>Ржавь: Мальчик и Дельта</title>
+<style>
+@font-face{font-family:'Russo One';src:url(fonts/russo-one-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Russo One';src:url(fonts/russo-one-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Rubik';font-weight:500;src:url(fonts/rubik-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Rubik';font-weight:500;src:url(fonts/rubik-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Rubik';font-weight:700;src:url(fonts/rubik-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Rubik';font-weight:700;src:url(fonts/rubik-latin-700-normal.woff2) format('woff2')}
+:root{--ink:#1c1420;--ink2:#2a1d2c;--rust:#b5532b;--ochre:#d9a35b;--bone:#efe3c8;--teal:#3fa79a;--glow:#d14fd6;--red:#e0435a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--bone);font-family:'Rubik',sans-serif;font-weight:500;touch-action:none}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud .btn,#hud .tap{pointer-events:auto}
+
+/* полоски */
+#bars{position:absolute;left:calc(env(safe-area-inset-left) + 12px);top:10px;width:190px}
+.bar{height:12px;background:rgba(28,20,32,.75);border:2px solid rgba(239,227,200,.35);margin-bottom:5px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;display:block}
+.bar b{position:absolute;right:4px;top:-1px;font-size:10px;line-height:12px;font-weight:700;text-shadow:0 1px 0 #000}
+#hpBar i{background:var(--red)} #foodBar i{background:var(--ochre)} #enBar i{background:#5ff2ff} #xpBar{height:6px;border-width:1px}#xpBar i{background:var(--glow)}
+#lvl{font-family:'Russo One';font-size:13px;margin-top:2px;color:var(--ochre)}
+
+#clock{position:absolute;right:calc(env(safe-area-inset-right) + 64px);top:12px;text-align:right;font-family:'Russo One';font-size:15px;text-shadow:0 2px 0 #000}
+#clock small{display:block;font-family:'Rubik';font-size:11px;color:var(--ochre)}
+#menuBtn{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:8px;width:44px;height:44px;font-size:20px}
+
+#weap{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:6px}
+#weapName{min-width:170px;text-align:center;background:rgba(28,20,32,.8);border:2px solid var(--ochre);padding:4px 10px;font-family:'Russo One';font-size:13px;line-height:1.15}
+#weapName small{display:block;font-family:'Rubik';font-size:11px;color:#ffd84a}
+#weap .btn{width:38px;height:38px;font-size:18px}
+
+#inv{position:absolute;left:calc(env(safe-area-inset-left) + 12px);top:192px;font-size:12px;line-height:1.5;text-shadow:0 1px 0 #000}
+#inv span{display:inline-block;width:8px;height:8px;margin-right:5px;border:1px solid #000}
+
+.btn{background:rgba(42,29,44,.82);border:2px solid var(--ochre);color:var(--bone);font-family:'Russo One';display:flex;align-items:center;justify-content:center;border-radius:6px}
+.btn:active{background:var(--rust)}
+.btn.round{border-radius:50%}
+.btn.off{opacity:.35;border-color:#666}
+
+#actions{position:absolute;right:calc(env(safe-area-inset-right) + 190px);bottom:16px;display:grid;grid-template-columns:repeat(2,58px);gap:8px}
+#actions .btn{height:50px;font-size:11px;flex-direction:column;line-height:1.1}
+#actions .btn em{font-style:normal;font-size:19px}
+#powers{position:absolute;right:calc(env(safe-area-inset-right) + 14px);bottom:184px;display:grid;grid-template-columns:repeat(3,52px);gap:7px}
+.pw{width:52px;height:52px;font-size:22px;position:relative;overflow:hidden}
+.pw .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6)}
+.pw .lk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Rubik';font-size:10px;background:rgba(28,20,32,.75)}
+
+#toast{position:absolute;left:50%;top:104px;transform:translateX(-50%);font-family:'Russo One';font-size:16px;text-align:center;text-shadow:0 2px 0 #000;opacity:0;transition:opacity .3s;max-width:80vw}
+#toast.on{opacity:1}
+#buildBar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:none;gap:10px}
+#buildBar .btn{height:48px;padding:0 18px;font-size:14px}
+
+/* модальные окна */
+.modal{position:fixed;inset:0;background:rgba(18,12,20,.86);display:none;align-items:center;justify-content:center;padding:12px}
+.modal.on{display:flex}
+.panel{background:var(--ink2);border:3px solid var(--ochre);width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:6px 6px 0 rgba(0,0,0,.5)}
+.panel h2{font-family:'Russo One';font-weight:400;margin:0;padding:10px 14px;font-size:20px;background:var(--rust);color:var(--bone);display:flex;justify-content:space-between;align-items:center}
+.panel h2 .btn{width:36px;height:36px;font-size:16px;background:var(--ink2)}
+.tabs{display:flex;border-bottom:2px solid var(--ochre)}
+.tabs .tab{flex:1;padding:9px;text-align:center;font-family:'Russo One';font-size:13px;color:var(--ochre)}
+.tabs .tab.on{background:var(--ochre);color:var(--ink)}
+.list{overflow-y:auto;padding:8px 10px;touch-action:pan-y}
+.row{display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px dashed rgba(217,163,91,.3)}
+.row .sw{width:30px;height:30px;flex:none;border:2px solid #000}
+.row .tx{flex:1;min-width:0}
+.row .tx b{font-family:'Russo One';font-weight:400;font-size:14px;display:block}
+.row .tx p{margin:2px 0 0;font-size:12px;color:#cfc2a6}
+.row .cost{font-size:11px;margin-top:3px}
+.row .cost .no{color:var(--red)} .row .cost .ok{color:#9be84a}
+.row .btn{height:40px;padding:0 12px;font-size:12px;flex:none;min-width:96px}
+
+#talkPanel .body{display:flex;gap:14px;padding:14px;align-items:flex-start}
+#kitPortrait{width:150px;height:150px;flex:none;background:#3a2638;border:2px solid var(--glow)}
+#talkText{font-size:16px;line-height:1.45;min-height:70px;margin:0 0 10px}
+#talkOpts{display:flex;flex-wrap:wrap;gap:8px}
+#talkOpts .btn{padding:9px 12px;font-size:12px;font-family:'Rubik';font-weight:700}
+#affection{font-size:12px;color:var(--glow);margin-bottom:8px}
+
+#title{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 120%,#7a3520 0%,#3a1d25 45%,#1c1420 80%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#title h1{font-family:'Russo One';font-weight:400;font-size:clamp(40px,9vw,84px);margin:0;line-height:.95;color:var(--ochre);text-shadow:4px 4px 0 var(--rust),8px 8px 0 #000}
+#title h1 span{display:block;font-size:.38em;color:var(--bone);text-shadow:2px 2px 0 #000;margin-top:10px}
+#title p{max-width:560px;font-size:14px;line-height:1.5;color:#d8c9aa;margin:18px 0}
+#title .btn{height:52px;padding:0 30px;font-size:18px;margin:5px;display:inline-flex}
+#rotate{position:fixed;inset:0;background:var(--ink);display:none;align-items:center;justify-content:center;font-family:'Russo One';font-size:20px;text-align:center;padding:30px;z-index:99}
+@media (orientation:portrait){#rotate{display:flex}}
+#menuPanel .list .btn{height:48px;width:100%;margin:6px 0;font-size:15px}
+#helpText{font-size:13px;line-height:1.55;padding:4px 6px}
+#helpText b{color:var(--ochre)}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" style="display:none">
+  <div id="bars">
+    <div class="bar" id="hpBar"><i></i><b></b></div>
+    <div class="bar" id="foodBar"><i></i><b></b></div>
+    <div class="bar" id="enBar"><i></i><b></b></div>
+    <div class="bar" id="xpBar"><i></i></div>
+    <div id="lvl"></div>
+  </div>
+  <div id="inv"></div>
+  <div id="weap">
+    <div class="btn tap" id="wPrev">‹</div>
+    <div id="weapName"></div>
+    <div class="btn tap" id="wNext">›</div>
+  </div>
+  <div id="clock"></div>
+  <div class="btn round tap" id="menuBtn">☰</div>
+  <div id="toast"></div>
+
+  <div id="powers"></div>
+  <div id="actions">
+    <div class="btn tap" id="bGather"><em>⛏</em>Добыть</div>
+    <div class="btn tap" id="bEat"><em>🍖</em>Съесть</div>
+    <div class="btn tap" id="bCraft"><em>⚒</em>Крафт</div>
+    <div class="btn tap" id="bTalk"><em>Δ</em>Дельта</div>
+  </div>
+  <div id="buildBar">
+    <div class="btn tap" id="bRot">Сдвинуть ↻</div>
+    <div class="btn tap" id="bPlace">Поставить</div>
+    <div class="btn tap" id="bCancel">Отмена</div>
+  </div>
+</div>
+
+<div class="modal" id="craftModal">
+  <div class="panel">
+    <h2>Мастерская <span class="btn tap" data-close>✕</span></h2>
+    <div class="tabs">
+      <div class="tab on" data-tab="weapons">Оружие</div>
+      <div class="tab" data-tab="build">Постройки</div>
+      <div class="tab" data-tab="items">Предметы</div>
+    </div>
+    <div class="list" id="craftList"></div>
+  </div>
+</div>
+
+<div class="modal" id="talkModal">
+  <div class="panel" id="talkPanel">
+    <h2>Дельта <span class="btn tap" data-close>✕</span></h2>
+    <div class="body">
+      <canvas id="kitPortrait" width="300" height="300"></canvas>
+      <div style="flex:1">
+        <div id="affection"></div>
+        <p id="talkText"></p>
+        <div id="talkOpts"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="menuModal">
+  <div class="panel" id="menuPanel" style="width:min(460px,100%)">
+    <h2>Пауза <span class="btn tap" data-close>✕</span></h2>
+    <div class="list">
+      <div class="btn tap" id="mResume">Продолжить</div>
+      <div class="btn tap" id="mHelp">Как играть</div>
+      <div class="btn tap" id="mSound">Звук: вкл</div>
+      <div class="btn tap" id="mSave">Сохранить</div>
+      <div class="btn tap" id="mNew">Новая игра</div>
+      <div id="helpText" style="display:none">
+        <b>Левая часть экрана</b> — ходьба. <b>Правый джойстик</b> — прицел и стрельба.<br>
+        <b>Добыть</b> — бей деревья, камни, руду и кристаллы рядом. Ягоды — на кустах.<br>
+        <b>Крафт</b> — оружие, постройки, патроны. Продвинутое оружие — только рядом с верстаком.<br>
+        <b>Костёр</b> — лечит, светит ночью, жарит мясо и становится точкой возрождения.<br>
+        <b>Суперсилы</b> открываются с уровнями. Уровень растёт от охоты и добычи.<br>
+        <b>Ночь 3</b> — Королева Роя. <b>Ночь 6</b> — Корабль-разоритель. Их ядра нужны для маяка.<br>
+        <b>Цель</b>: построить спасательный маяк и улететь домой вместе с Дельтой.<br>
+        На компьютере: WASD, мышь, 1–6 силы, E добыть, F еда, C крафт, T Дельта.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="title">
+  <h1>РЖАВЬ<span>Мальчик и Дельта</span></h1>
+  <p>Капсула Тима рухнула на ржавую планету. Выжить помогут инопланетное оружие, проснувшиеся суперсилы и котёнок с треугольными глазами, который умеет разговаривать.</p>
+  <div><div class="btn tap" id="tContinue" style="display:none">Продолжить</div><div class="btn tap" id="tNew">Новая игра</div></div>
+</div>
+<div id="rotate">Поверни телефон горизонтально</div>
+
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
